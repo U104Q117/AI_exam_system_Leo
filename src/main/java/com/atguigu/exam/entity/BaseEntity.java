@@ -18,11 +18,14 @@ public class BaseEntity implements Serializable {
     @Schema(description = "创建时间")
     private Date createTime;
 
+    @JsonIgnore
     @Schema(description = "修改时间")
     private Date updateTime;
 
+    @JsonIgnore
     @Schema(description = "逻辑删除")
-    @TableField("is_deleted")
+    @TableField("is_deleted") //數據庫
+    @TableLogic //mybatis自動套用邏輯刪除處理
     private Byte isDeleted;
 
 }

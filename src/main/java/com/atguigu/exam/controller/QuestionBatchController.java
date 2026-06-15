@@ -2,6 +2,7 @@ package com.atguigu.exam.controller;
 
 
 import com.atguigu.exam.common.Result;
+import com.atguigu.exam.service.QuestionService;
 import com.atguigu.exam.utils.ExcelUtil;
 import com.atguigu.exam.vo.AiGenerateRequestVo;
 import com.atguigu.exam.vo.QuestionImportVo;
@@ -9,11 +10,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -26,7 +30,9 @@ import java.util.List;
 @CrossOrigin(origins = "*")  // 允许跨域访问
 @Tag(name = "题目批量操作", description = "题目批量管理相关操作，包括Excel导入、AI生成题目、批量验证等功能")  // Swagger API分组
 public class QuestionBatchController {
-    
+
+    @Autowired
+    private QuestionService questionService;
 
     /**
      * 下载Excel导入模板
@@ -34,8 +40,16 @@ public class QuestionBatchController {
      */
     @GetMapping("/template")  // 处理GET请求
     @Operation(summary = "下载Excel导入模板", description = "下载题目批量导入的Excel模板文件")  // API描述
-    public ResponseEntity<byte[]> downloadTemplate() {
-      return null;
+    public ResponseEntity<byte[]> downloadTemplate() throws IOException {
+        //1.生成模板excel對應的字結數組 ExcelUtils
+        byte[] template = ExcelUtil.generateTemplate();
+        //2.數據裝到ResponseEntity中即可
+        ResponseEntity<byte[]> responseEntity = ResponseEntity.ok()//返回狀態碼200
+                .header("content-disposition", "attachment;filename=template.xlsx")//設置響應頭,告訴瀏覽器,不要打開是下載(瀏覽器,默認會打開支持的文件格式)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM) //二禁制文件!不確定類型
+                .body(template);
+        //3,返回ResponseEntity對象
+      return responseEntity;
     }
     
     /**
@@ -46,8 +60,10 @@ public class QuestionBatchController {
     @PostMapping("/preview-excel")  // 处理POST请求
     @Operation(summary = "预览Excel文件内容", description = "解析并预览Excel文件中的题目内容，不会导入到数据库")  // API描述
     public Result<List<QuestionImportVo>> previewExcel(
-            @Parameter(description = "Excel文件，支持.xls和.xlsx格式") @RequestParam("file") MultipartFile file) {
-       return null;
+            @Parameter(description = "Excel文件，支持.xls和.xlsx格式") @RequestParam("file") MultipartFile file) throws IOException {
+        List<QuestionImportVo> questionImportVoList = questionService.previewExcel(file);
+        log.info("生成預覽數據接口調用結束! 數據為:{}", questionImportVoList);
+       return Result.success(questionImportVoList);
     }
     
     /**
@@ -70,9 +86,11 @@ public class QuestionBatchController {
     @PostMapping("/ai-generate")  // 处理POST请求
     @Operation(summary = "AI智能生成题目", description = "使用AI技术根据指定主题和要求智能生成题目，支持预览后再决定是否导入")  // API描述
     public Result<List<QuestionImportVo>> generateQuestionsByAi(
-            @RequestBody @Validated AiGenerateRequestVo request) {
-
-       return Result.error("AI生成题目失败");
+            @RequestBody @Validated AiGenerateRequestVo request) throws InterruptedException {
+        List<QuestionImportVo> questionImportVoList= questionService.aiGenerateQuestion(request);
+        log.info("使用ai生成題目調用完畢,需要生成題目的標題為:{},需要生成題目數量為:{},最終生成題目數量為:{}",
+                request.getTopic(),request.getCount(),questionImportVoList);
+       return Result.success(questionImportVoList);
     }
     
     /**
@@ -83,8 +101,9 @@ public class QuestionBatchController {
     @PostMapping("/import-questions")  // 处理POST请求
     @Operation(summary = "批量导入题目", description = "将题目列表批量导入到数据库，支持Excel解析后的导入或AI生成后的确认导入")  // API描述
     public Result<String> importQuestions(@RequestBody List<QuestionImportVo> questions) {
-
-       return Result.error("批量导入题目失败!" );
+       String result = questionService.importQuestions(questions);
+       log.info(result);
+       return Result.success(result,"批量导入题目成功!" );
 
     }
     

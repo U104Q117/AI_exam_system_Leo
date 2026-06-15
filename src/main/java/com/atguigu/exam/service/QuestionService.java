@@ -1,8 +1,14 @@
 package com.atguigu.exam.service;
 
 import com.atguigu.exam.entity.Question;
+import com.atguigu.exam.vo.AiGenerateRequestVo;
+import com.atguigu.exam.vo.QuestionImportVo;
+import com.atguigu.exam.vo.QuestionQueryVo;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -31,4 +37,60 @@ import java.util.List;
 public interface QuestionService extends IService<Question> {
 
 
-} 
+    /**
+     * 分頁查詢題目信息:方案2 進行嵌套查詢 分布查詢
+     * @param questionPage
+     * @param questionQueryVo
+     */
+    void queryQuestionListByPage(Page<Question> questionPage, QuestionQueryVo questionQueryVo);
+
+    /**
+     * 查詢題目的詳情
+     * @param id
+     * @return
+     */
+    Question queryQuestionById(Long id);
+
+    /**
+     * 保存題目信息
+     * @param question
+     */
+    void saveQuestion(Question question);
+
+    /**
+     * 更新題目信息
+     * @param question
+     */
+    void updateQuestion(Question question);
+
+    /**
+     * 刪除題目信息
+     * @param id
+     *
+     */
+    void removeQuestionById(Long id);
+
+    /**
+     * 查詢熱門題目
+     * @param size
+     */
+    List<Question> queryPopularList(Integer size);
+
+    /**
+     * 根據文件生成預覽數據集合
+     * @param file
+     */
+    List<QuestionImportVo> previewExcel(MultipartFile file) throws IOException;
+
+    /**
+     * 批量導入的題目信息
+     */
+    String importQuestions(List<QuestionImportVo> questions);
+
+    /**
+     * ai批量題目生成
+     * @param request 生成題目的參數
+     * @return 返回的預覽數據
+     */
+    List<QuestionImportVo> aiGenerateQuestion(AiGenerateRequestVo request) throws InterruptedException;
+}

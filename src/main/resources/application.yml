@@ -2,6 +2,9 @@ server:
   port: 8080
 
 spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:mysql://localhost:3306/exam_system_online?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2b8
@@ -15,8 +18,35 @@ spring:
       maximum-pool-size: 12 #连接池最大连接数，默认是10
       minimum-idle: 10 #最小空闲连接数量
       pool-name: SPHHikariPool # 连接池名称
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  data:
+    redis:
+      host: 192.168.6.100
+      port: 6379
+  jmx:
+    enabled: false
 
 #用于打印框架生成的sql语句，便于调试
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    auto-mapping-behavior: full
+minio:
+  end-point: http://192.168.6.100:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: onlinebucket
+
+logging:
+  level:
+    root: info
+kimi:
+  api:
+    base-url: https://integrate.api.nvidia.com/v1
+    api-key: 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
+    model: deepseek-ai/deepseek-v4-pro
+    temperature: 0.3
+    max-tokens: 4096
